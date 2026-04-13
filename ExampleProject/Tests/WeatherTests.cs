@@ -25,18 +25,27 @@ namespace TimeAndDateAutomation.Tests
         [Test]
         public void ChangeTemperatureToFahrenheit()
         {
+            var popup = new PrivacyPopup(driver);
+            popup.CloseIfPresent();
+
             var main = new MainPage(driver);
             main.ClickWeather();
 
             var weather = new WeatherPage(driver);
 
+            popup.CloseIfPresent(); // ← ВАЖНО: второй раз, popup появляется снова
+
             weather.ClickSearchField();
             weather.TypeCity("New York");
             weather.SelectNewYorkUSA();
 
+            popup.CloseIfPresent(); // ← popup может появиться ТРЕТИЙ раз
+
+            weather.WaitForCityPage();
             weather.OpenSettings();
             weather.ChangeTemperatureToFahrenheit();
             weather.SaveSettings();
         }
+
     }
 }

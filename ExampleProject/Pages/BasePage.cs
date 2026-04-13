@@ -10,13 +10,13 @@ namespace TimeAndDateAutomation.Pages
         protected IWebDriver driver;
         protected WebDriverWait wait;
 
-        public BasePage(IWebDriver driver, int waitSeconds = 20)
+        public BasePage(IWebDriver driver)
         {
             this.driver = driver;
-            wait = new WebDriverWait(driver, TimeSpan.FromSeconds(waitSeconds));
+            wait = new WebDriverWait(driver, TimeSpan.FromSeconds(20));
         }
 
-        protected IWebElement WaitAndFind(By locator)
+        protected IWebElement Find(By locator)
         {
             return wait.Until(ExpectedConditions.ElementIsVisible(locator));
         }

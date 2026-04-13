@@ -10,7 +10,7 @@ namespace TimeAndDateAutomation.Pages
 
         public void ClickWeather()
         {
-            WaitAndFind(weatherButton).Click();
+            Find(weatherButton).Click();
         }
     }
 }

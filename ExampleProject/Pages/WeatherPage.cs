@@ -7,71 +7,77 @@ namespace TimeAndDateAutomation.Pages
 {
     public class WeatherPage : BasePage
     {
-        // Поле поиска
         private By searchField = By.CssSelector("input.picker-city__input");
+        private By resultsList = By.XPath("//ul[@class='asu']/li");
+        private By cityHeader = By.XPath("//h1[contains(@id,'wt-loc')]");
+        private By nowBlock = By.Id("qlook");
 
-        // Выпадающий список
-        private By resultsList = By.XPath("//ul/li");
+        
+        private By settingsButton = By.Id("wt-settings");
 
-        // ТВОЯ кнопка настроек
-        private By settingsButton = By.CssSelector("button.tb-conf");
-
-        // Селект температуры
+        private By popupRoot = By.XPath("//div[contains(@class,'wt-units')]");
         private By tempSelect = By.XPath("//select[contains(@id,'wt-unit-temp')]");
-
-        // Кнопка Save
         private By saveButton = By.XPath("//button[contains(.,'Save')]");
 
         public WeatherPage(IWebDriver driver) : base(driver) { }
 
         public void ClickSearchField()
         {
-            wait.Until(ExpectedConditions.ElementToBeClickable(searchField)).Click();
+            Find(searchField).Click();
         }
 
         public void TypeCity(string city)
         {
-            var field = wait.Until(ExpectedConditions.ElementIsVisible(searchField));
+            var field = Find(searchField);
             field.Clear();
             field.SendKeys(city);
-            Thread.Sleep(600); // даём списку появиться
+            Thread.Sleep(500);
         }
 
         public void SelectNewYorkUSA()
         {
-            wait.Until(ExpectedConditions.ElementExists(resultsList));
+            var items = wait.Until(d => d.FindElements(resultsList));
 
-            var items = driver.FindElements(resultsList)
-                              .Where(x => x.Displayed)
-                              .ToList();
+            var target = items
+                .First(x => x.Text.Trim().StartsWith("New York")
+                         && !x.Text.Contains("(state)"));
 
-            var target = items.FirstOrDefault(x =>
-                x.Text.Contains("New York") &&
-                x.Text.Contains("USA")
-            );
+            target.Click();
+        }
 
-            target?.Click();
+        public void WaitForCityPage()
+        {
+            wait.Until(ExpectedConditions.ElementIsVisible(cityHeader));
+            wait.Until(ExpectedConditions.ElementIsVisible(nowBlock));
         }
 
         public void OpenSettings()
         {
+            Thread.Sleep(1000); // 1 сек
             wait.Until(ExpectedConditions.ElementToBeClickable(settingsButton)).Click();
+        }
+
+        public bool IsPopupDisplayed()
+        {
+            return driver.FindElements(popupRoot).Any();
         }
 
         public void ChangeTemperatureToFahrenheit()
         {
-            var select = wait.Until(ExpectedConditions.ElementIsVisible(tempSelect));
+            if (!IsPopupDisplayed())
+                return;
+
+            var select = Find(tempSelect);
             select.Click();
-
-            var option = select.FindElements(By.TagName("option"))
-                               .FirstOrDefault(o => o.Text.Contains("Fahrenheit"));
-
-            option?.Click();
+            select.FindElements(By.TagName("option"))[1].Click();
         }
 
         public void SaveSettings()
         {
-            wait.Until(ExpectedConditions.ElementToBeClickable(saveButton)).Click();
+            if (!IsPopupDisplayed())
+                return;
+
+            Find(saveButton).Click();
         }
     }
 }

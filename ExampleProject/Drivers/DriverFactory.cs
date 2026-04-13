@@ -9,8 +9,6 @@ namespace TimeAndDateAutomation.Drivers
         {
             var options = new ChromeOptions();
             options.AddArgument("--start-maximized");
-            options.AddArgument("--incognito");
-
             return new ChromeDriver(options);
         }
     }
