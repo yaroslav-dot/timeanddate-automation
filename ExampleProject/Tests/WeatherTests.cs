@@ -28,24 +28,35 @@ namespace TimeAndDateAutomation.Tests
             var popup = new PrivacyPopup(driver);
             popup.CloseIfPresent();
 
-            var main = new MainPage(driver);
-            main.ClickWeather();
+            var mainPage = new MainPage(driver);
+            mainPage.ClickWeather();
 
-            var weather = new WeatherPage(driver);
+            var weatherPage = new WeatherPage(driver);
 
-            popup.CloseIfPresent(); // ← ВАЖНО: второй раз, popup появляется снова
+            weatherPage.ClickSearchField();
+            weatherPage.TypeCity("New York");
+            weatherPage.SelectNewYorkUSA();
+            weatherPage.WaitForCityPage();
 
-            weather.ClickSearchField();
-            weather.TypeCity("New York");
-            weather.SelectNewYorkUSA();
+            Assert.That(weatherPage.IsCityPageOpenedForNewYork(), Is.True,
+                "Страница города New York не открылась.");
 
-            popup.CloseIfPresent(); // ← popup может появиться ТРЕТИЙ раз
+            Assert.That(weatherPage.IsTemperatureDisplayedInCelsius(), Is.True,
+                "Температура изначально должна отображаться в Celsius.");
 
-            weather.WaitForCityPage();
-            weather.OpenSettings();
-            weather.ChangeTemperatureToFahrenheit();
-            weather.SaveSettings();
+            weatherPage.OpenSettings();
+
+            Assert.That(weatherPage.IsSettingsPopupDisplayed(), Is.True,
+                "Popup Change Units for Weather не открылся.");
+
+            weatherPage.ChangeTemperatureToFahrenheit();
+            weatherPage.SaveSettings();
+
+            Assert.That(weatherPage.IsSettingsPopupDisplayed(), Is.False,
+                "Popup Change Units for Weather не закрылся после сохранения.");
+
+            Assert.That(weatherPage.IsTemperatureDisplayedInFahrenheit(), Is.True,
+                "Температура должна отображаться в Fahrenheit.");
         }
-
     }
 }
