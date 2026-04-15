@@ -25,8 +25,8 @@ namespace TimeAndDateAutomation.Tests
         [Test]
         public void ChangeTemperatureToFahrenheit()
         {
-            var popup = new PrivacyPopup(driver);
-            popup.CloseIfPresent();
+            var privacyPopup = new PrivacyPopup(driver);
+            privacyPopup.CloseIfPresent();
 
             var mainPage = new MainPage(driver);
             mainPage.ClickWeather();
@@ -35,14 +35,14 @@ namespace TimeAndDateAutomation.Tests
 
             weatherPage.ClickSearchField();
             weatherPage.TypeCity("New York");
-            weatherPage.SelectNewYorkUSA();
+            weatherPage.ClickSearchResultByIndex(1);
             weatherPage.WaitForCityPage();
 
             Assert.That(weatherPage.IsCityPageOpenedForNewYork(), Is.True,
-                "Страница города New York не открылась.");
+                "Страница погоды для New York не открылась.");
 
             Assert.That(weatherPage.IsTemperatureDisplayedInCelsius(), Is.True,
-                "Температура изначально должна отображаться в Celsius.");
+                "Изначально температура должна отображаться в Celsius.");
 
             weatherPage.OpenSettings();
 
@@ -51,9 +51,6 @@ namespace TimeAndDateAutomation.Tests
 
             weatherPage.ChangeTemperatureToFahrenheit();
             weatherPage.SaveSettings();
-
-            Assert.That(weatherPage.IsSettingsPopupDisplayed(), Is.False,
-                "Popup Change Units for Weather не закрылся после сохранения.");
 
             Assert.That(weatherPage.IsTemperatureDisplayedInFahrenheit(), Is.True,
                 "Температура должна отображаться в Fahrenheit.");

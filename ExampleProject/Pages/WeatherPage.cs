@@ -3,7 +3,6 @@ using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
 using System;
 using System.Linq;
-using System.Threading;
 
 namespace TimeAndDateAutomation.Pages
 {
@@ -15,10 +14,9 @@ namespace TimeAndDateAutomation.Pages
 
         private By settingsButton = By.Id("set-f");
 
-        // popup
-        private By popupTitle = By.XPath("//div[contains(@class,'modal') or contains(@class,'popup')]//h2[contains(.,'Change Units for Weather')]");
-        private By tempSelect = By.Id("fut");
+        private By temperatureSelect = By.Id("fut");
         private By saveButton = By.XPath("//button[contains(.,'Save')]");
+        private By cityTitle = By.XPath("//h1[contains(.,'Weather in')]");
         private By currentTemperature = By.XPath("//*[@id='qlook']//*[contains(text(),'°C') or contains(text(),'°F')]");
 
         public WeatherPage(IWebDriver driver) : base(driver) { }
@@ -33,18 +31,12 @@ namespace TimeAndDateAutomation.Pages
             var field = Find(searchField);
             field.Clear();
             field.SendKeys(city);
-            Thread.Sleep(500);
         }
 
-        public void SelectNewYorkUSA()
+        public void ClickSearchResultByIndex(int index)
         {
-            var items = wait.Until(d => d.FindElements(resultsList));
-
-            var target = items.First(x =>
-                x.Text.Trim().StartsWith("New York") &&
-                !x.Text.Contains("(state)"));
-
-            target.Click();
+            var items = wait.Until(ExpectedConditions.VisibilityOfAllElementsLocatedBy(resultsList));
+            items.ElementAt(index).Click();
         }
 
         public void WaitForCityPage()
@@ -54,60 +46,54 @@ namespace TimeAndDateAutomation.Pages
 
         public void OpenSettings()
         {
-            WaitForCityPage();
-            wait.Until(ExpectedConditions.ElementToBeClickable(settingsButton)).Click();
-
-            wait.Until(d =>
-                d.FindElements(tempSelect).Any() &&
-                d.FindElement(tempSelect).Displayed);
+            Find(settingsButton).Click();
         }
 
         public bool IsSettingsPopupDisplayed()
         {
-            return driver.FindElements(tempSelect).Any(e => e.Displayed);
+            try
+            {
+                return wait.Until(d =>
+                {
+                    var elements = d.FindElements(temperatureSelect);
+                    return elements.Any() && elements.First().Displayed;
+                });
+            }
+            catch (WebDriverTimeoutException)
+            {
+                return false;
+            }
         }
 
         public void ChangeTemperatureToFahrenheit()
         {
-            var dropdown = new SelectElement(Find(tempSelect));
-
-            // сначала пробуем по visible text
-            try
-            {
-                dropdown.SelectByText("°Fahrenheit");
-            }
-            catch (NoSuchElementException)
-            {
-                // запасной вариант — по value
-                dropdown.SelectByValue("2");
-            }
+            var dropdown = new SelectElement(Find(temperatureSelect));
+            dropdown.SelectByValue("2");
         }
 
         public void SaveSettings()
         {
             Find(saveButton).Click();
-
             wait.Until(d =>
             {
-                var elements = d.FindElements(tempSelect);
-                return elements.Count == 0 || elements.All(e => !e.Displayed);
+                var elements = d.FindElements(temperatureSelect);
+                return !elements.Any() || elements.All(e => !e.Displayed);
             });
         }
 
         public bool IsTemperatureDisplayedInCelsius()
         {
-            return driver.FindElement(nowBlock).Text.Contains("°C");
+            return Find(currentTemperature).Text.Contains("°C");
         }
 
         public bool IsTemperatureDisplayedInFahrenheit()
         {
-            return driver.FindElement(nowBlock).Text.Contains("°F");
+            return Find(currentTemperature).Text.Contains("°F");
         }
 
         public bool IsCityPageOpenedForNewYork()
         {
-            return driver.Url.Contains("/weather/usa/new-york", StringComparison.OrdinalIgnoreCase)
-                || driver.PageSource.Contains("Weather in New York");
+            return Find(cityTitle).Text.Contains("New York", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

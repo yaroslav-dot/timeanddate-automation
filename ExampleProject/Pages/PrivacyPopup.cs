@@ -1,6 +1,5 @@
 ﻿using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
+using System.Linq;
 
 namespace TimeAndDateAutomation.Pages
 {
@@ -13,23 +12,16 @@ namespace TimeAndDateAutomation.Pages
 
         public void CloseIfPresent()
         {
-            try
-            {
-                var shortWait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-                shortWait.Until(d => d.FindElements(popupHost).Count > 0);
+            var hosts = driver.FindElements(popupHost);
 
-                IWebElement shadowHost = driver.FindElement(popupHost);
-                ISearchContext shadowRoot = shadowHost.GetShadowRoot();
-                IWebElement button = shadowRoot.FindElement(acceptButton);
+            if (!hosts.Any())
+                return;
 
-                button.Click();
-            }
-            catch (WebDriverTimeoutException)
-            {
-            }
-            catch (NoSuchElementException)
-            {
-            }
+            IWebElement shadowHost = hosts.First();
+            ISearchContext shadowRoot = shadowHost.GetShadowRoot();
+            IWebElement targetButton = shadowRoot.FindElement(acceptButton);
+
+            targetButton.Click();
         }
     }
 }
